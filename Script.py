@@ -321,7 +321,7 @@ sʜᴏᴡɴ ɪɴ : {remaining_seconds} <i>sᴇᴄ</i>⚡️
 👑 6 Months ➜ ₹349
 🌟 12 Months ➜ ₹599
 
-📷 Qʀ ᴄᴏᴅᴇ → <a href="https://files.catbox.moe/x5j7is.jpg">ᴄʟɪᴄᴋ ʜᴇʀᴇ ᴛᴏ sᴄᴀɴ</a>
+📷 Qʀ ᴄᴏᴅᴇ → <a href="https://i.ibb.co/GfDSyrVc/Super-money-QR-Payment-Poster.png">ᴄʟɪᴄᴋ ʜᴇʀᴇ ᴛᴏ sᴄᴀɴ</a>
 
 🎁 PREMIUM BENEFITS
 ✅ Daily Video Updates 🖥
@@ -380,7 +380,7 @@ sʜᴏᴡɴ ɪɴ : {remaining_seconds} <i>sᴇᴄ</i>⚡️
 👑 6 Months ➜ ₹349
 🌟 12 Months ➜ ₹599
 
-📷 Qʀ ᴄᴏᴅᴇ → <a href="https://files.catbox.moe/x5j7is.jpg">ᴄʟɪᴄᴋ ʜᴇʀᴇ ᴛᴏ sᴄᴀɴ</a>
+📷 Qʀ ᴄᴏᴅᴇ → <a href="https://i.ibb.co/GfDSyrVc/Super-money-QR-Payment-Poster.png">ᴄʟɪᴄᴋ ʜᴇʀᴇ ᴛᴏ sᴄᴀɴ</a>
 
 🎁 PREMIUM BENEFITS
 ✅ Daily Video Updates 🖥
@@ -408,7 +408,7 @@ sʜᴏᴡɴ ɪɴ : {remaining_seconds} <i>sᴇᴄ</i>⚡️
 👑 6 Months ➜ ₹349
 🌟 12 Months ➜ ₹599
 
-📷 Qʀ ᴄᴏᴅᴇ → <a href="https://files.catbox.moe/x5j7is.jpg">ᴄʟɪᴄᴋ ʜᴇʀᴇ ᴛᴏ sᴄᴀɴ</a>
+📷 Qʀ ᴄᴏᴅᴇ → <a href="https://i.ibb.co/GfDSyrVc/Super-money-QR-Payment-Poster.png">ᴄʟɪᴄᴋ ʜᴇʀᴇ ᴛᴏ sᴄᴀɴ</a>
 
 🎁 PREMIUM BENEFITS
 ✅ Daily Video Updates 🖥
@@ -424,7 +424,7 @@ sʜᴏᴡɴ ɪɴ : {remaining_seconds} <i>sᴇᴄ</i>⚡️
 
 
 
-    SOURCE_TXT = '<b>Nᴏᴛᴇ: \n\n𝐖𝐚𝐧𝐭 𝐀 𝐁𝐨𝐭 𝐋𝐢𝐤𝐞 𝐓𝐡𝐢𝐬:\n\n✭ I ᴡɪʟʟ ᴄʀᴇᴀᴛᴇ ᴏɴᴇ ʙᴏᴛ ғᴏʀ ʏᴏᴜ.\n✭ Cᴏɴᴛᴀᴄᴛ ᴛᴏ ᴛʜᴇ ᴅᴇᴠᴇʟᴏᴘᴇʀ ☟\n\nSource code: https://github.com/DreamXBotz/Auto_Filter_Bot</b>'
+    SOURCE_TXT = '<b>Nᴏᴛᴇ: \n\n𝐖𝐚𝐧𝐭 𝐀 𝐁𝐨𝐭 𝐋𝐢𝐤𝐞 𝐓𝐡𝐢𝐬:\n\n✭ I ᴡɪʟʟ ᴄʀᴇᴀᴛᴇ ᴏɴᴇ ʙᴏᴛ ғᴏʀ ʏᴏᴜ.\n✭ Cᴏɴᴛᴀᴄᴛ ᴛᴏ ᴛʜᴇ ᴅᴇᴠᴇʟᴏᴘᴇʀ ☟\n\nSource code: https://t.me/MRN_Officialx</b>'
 
 
     

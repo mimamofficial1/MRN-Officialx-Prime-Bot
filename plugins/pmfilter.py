@@ -15,6 +15,7 @@ from info import (
     MULTIPLE_DB, NO_RESULTS_MSG, OWNER_LNK, OWNER_UPI_ID, PICS, PICS_URL, QR_CODE, QUALITIES,
     REACTIONS, REQST_CHANNEL, SEASONS, STAR_PREMIUM_PLANS, SUBSCRIPTION, SUPPORT_CHAT_ID,
     TMDB_ON_SEARCH, TMDB_POSTER, ULTRA_FAST_MODE, UPDATE_CHNL_LNK, URL,
+    JOIN_CHNL_LNK, REALITY_LNK, SUPPORT_CHAT,
     TZ
 )
 from Script import script
@@ -1184,6 +1185,14 @@ async def cb_handler(client: Client, query: CallbackQuery):
                 ],[
                     InlineKeyboardButton('ᴛᴏᴘ sᴇᴀʀᴄʜɪɴɢ ⭐', callback_data="topsearch"),
                      InlineKeyboardButton('ᴜᴘɢʀᴀᴅᴇ 🎟', callback_data="premium_info"),
+                ],[
+                     InlineKeyboardButton('🌺 Jᴏɪɴ Uᴘᴅᴀᴛᴇ Cʜᴀɴɴᴇʟ 🌺', url=JOIN_CHNL_LNK),
+                     InlineKeyboardButton('♻️ Mᴏᴠɪᴇs Sᴇᴀʀᴄʜ Gʀᴏᴜᴘ ♻️', url=GRP_LNK)
+                ],[
+                     InlineKeyboardButton('🥀 Cᴏᴍᴘʟᴀɪɴᴛ Sᴜᴘᴘᴏʀᴛ Gʀᴏᴜᴘ 🥀', url=SUPPORT_CHAT)
+                ],[
+                     InlineKeyboardButton('🥰 Rᴇᴀʟɪᴛʏ Tᴠ Sʜᴏᴡs 🥰', url=REALITY_LNK),
+                     InlineKeyboardButton('📨 Oᴡɴᴇʀ Cᴏɴᴛᴀᴄᴛ 📨', url=OWNER_LNK)
                 ]]
         reply_markup = InlineKeyboardMarkup(buttons)
         current_time = datetime.now(TZ)
@@ -1304,7 +1313,7 @@ async def cb_handler(client: Client, query: CallbackQuery):
 
     elif query.data == "source":
         buttons = [[
-            InlineKeyboardButton('ᴅʀᴇᴀᴍxʙᴏᴛᴢ 📜', url='https://github.com/DreamXBotz/Auto_Filter_Bot.git'),
+            InlineKeyboardButton('𝄟͢🦋⃟≛⃝ 𝐌𝐮𝐳𝐚𝐟𝐟𝐚𝐫 𝄟⃝❤', url=OWNER_LNK),
             InlineKeyboardButton('⇋ ʙᴀᴄᴋ ⇋', callback_data='about')
         ]]
         reply_markup = InlineKeyboardMarkup(buttons)

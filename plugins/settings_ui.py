@@ -386,7 +386,6 @@ async def change_shortener(client, query):
     btn = [
         [InlineKeyboardButton('ꜱʜᴏʀᴛɴᴇʀ 1', callback_data=f'shortner_menu#1#{grp_id}')],
         [InlineKeyboardButton('ꜱʜᴏʀᴛɴᴇʀ 2', callback_data=f'shortner_menu#2#{grp_id}')],
-        [InlineKeyboardButton('ꜱʜᴏʀᴛɴᴇʀ 3', callback_data=f'shortner_menu#3#{grp_id}')],
         [InlineKeyboardButton('⇋ ʙᴀᴄᴋ ⇋', callback_data=f'verification_setgs#{grp_id}')]
     ]
     try:
@@ -405,7 +404,7 @@ async def shortener_menu_handler(client, query):
         return await query.answer("ɴᴇᴇᴅ ᴛᴏ ʙᴇ ᴀᴅᴍɪɴ ᴛᴏ ᴜꜱᴇ ᴛʜɪꜱ ✅.", show_alert=True)
 
     settings = await get_settings(int(grp_id))
-    suffix = "" if num == "1" else f"_{'two' if num == '2' else 'three'}"
+    suffix = "" if num == "1" else "_two"
     current_url = settings.get(f'shortner{suffix}')
     current_api = settings.get(f'api{suffix}')
 
@@ -433,7 +432,7 @@ async def remove_shortener(client, query):
     user_id = query.from_user.id if query.from_user else None
     if not await is_check_admin(client, int(grp_id), user_id):
         return await query.answer("ɴᴇᴇᴅ ᴛᴏ ʙᴇ ᴀᴅᴍɪɴ ᴛᴏ ᴜꜱᴇ ᴛʜɪꜱ ✅.", show_alert=True)
-    suffix = "" if shortner_num == "1" else f"_{'two' if shortner_num == '2' else 'three'}"
+    suffix = "" if shortner_num == "1" else "_two"
     await delete_group_setting(int(grp_id), f'shortner{suffix}')
     await delete_group_setting(int(grp_id), f'api{suffix}')
     await query.answer(f"ꜱʜᴏʀᴛᴇɴᴇʀ {shortner_num} ʀᴇᴍᴏᴠᴇᴅ!", show_alert=True)
@@ -449,7 +448,7 @@ async def set_shortener(client, query):
         return await query.answer("ɴᴇᴇᴅ ᴛᴏ ʙᴇ ᴀᴅᴍɪɴ ᴛᴏ ᴜꜱᴇ ᴛʜɪꜱ ✅.", show_alert=True)
     await query.answer()
     settings = await get_settings(int(grp_id))
-    suffix = "" if shortner_num == "1" else f"_{'two' if shortner_num == '2' else 'three'}"
+    suffix = "" if shortner_num == "1" else "_two"
     current_url = settings.get(f'shortner{suffix}', "ʏᴏᴜ ᴅɪᴅɴ'ᴛ ꜱᴇᴛ ᴀɴᴅ ᴠᴀʟᴜᴇ ꜱᴏ ᴜꜱɪɴɢ ᴅᴇꜰᴀᴜʟᴛ ᴠᴀʟᴜᴇꜱ")
     current_api = settings.get(f'api{suffix}', "ʏᴏᴜ ᴅɪᴅɴ'ᴛ ꜱᴇᴛ ᴀɴᴅ ᴠᴀʟᴜᴇ ꜱᴏ ᴜꜱɪɴɢ ᴅᴇꜰᴀᴜʟᴛ ᴠᴀʟᴜᴇꜱ")
 
@@ -521,7 +520,6 @@ async def change_time(client, query):
         return await query.answer("ɴᴇᴇᴅ ᴛᴏ ʙᴇ ᴀᴅᴍɪɴ ᴛᴏ ᴜꜱᴇ ᴛʜɪꜱ ✅.", show_alert=True)
     btn = [
         [InlineKeyboardButton('ᴛɪᴍᴇ 1', callback_data=f'time_menu#1#{grp_id}')],
-        [InlineKeyboardButton('ᴛɪᴍᴇ 2', callback_data=f'time_menu#2#{grp_id}')],
         [InlineKeyboardButton('⇋ ʙᴀᴄᴋ ⇋', callback_data=f'verification_setgs#{grp_id}')]
     ]
     try:
@@ -540,11 +538,8 @@ async def time_menu_handler(client, query):
         return await query.answer("ɴᴇᴇᴅ ᴛᴏ ʙᴇ ᴀᴅᴍɪɴ ᴛᴏ ᴜꜱᴇ ᴛʜɪꜱ ✅.", show_alert=True)
 
     settings = await get_settings(int(grp_id))
-    # Mapping: 1->verify_time (old 2nd), 2->third_verify_time (old 3rd)
     if num == "1":
         key = "verify_time"
-    elif num == "2":
-        key = "third_verify_time"
     else:
         return await query.answer("Invalid Time Selection")
 
@@ -574,8 +569,6 @@ async def remove_time(client, query):
 
     if time_num == "1":
         key = "verify_time"
-    elif time_num == "2":
-        key = "third_verify_time"
     else:
         return await query.answer("Invalid Time Selection")
 
@@ -597,8 +590,6 @@ async def set_time(client, query):
     settings = await get_settings(int(grp_id))
     if time_num == "1":
         key = "verify_time"
-    elif time_num == "2":
-        key = "third_verify_time"
     else:
         return await query.answer("Invalid Time Selection")
 
@@ -657,7 +648,6 @@ async def change_tutorial(client, query):
     btn = [
         [InlineKeyboardButton('ᴛᴜᴛᴏʀɪᴀʟ 1', callback_data=f'tutorial_menu#1#{grp_id}')],
         [InlineKeyboardButton('ᴛᴜᴛᴏʀɪᴀʟ 2', callback_data=f'tutorial_menu#2#{grp_id}')],
-        [InlineKeyboardButton('ᴛᴜᴛᴏʀɪᴀʟ 3', callback_data=f'tutorial_menu#3#{grp_id}')],
         [InlineKeyboardButton('⇋ ʙᴀᴄᴋ ⇋', callback_data=f'verification_setgs#{grp_id}')]
     ]
     try:
@@ -676,7 +666,7 @@ async def tutorial_menu_handler(client, query):
         return await query.answer("ɴᴇᴇᴅ ᴛᴏ ʙᴇ ᴀᴅᴍɪɴ ᴛᴏ ᴜꜱᴇ ᴛʜɪꜱ ✅.", show_alert=True)
 
     settings = await get_settings(int(grp_id))
-    suffix = "" if num == "1" else f"_{'2' if num == '2' else '3'}"
+    suffix = "" if num == "1" else "_2"
     val = settings.get(f'tutorial{suffix}')
     set_text = "ꜱᴇᴛ"
 
@@ -701,7 +691,7 @@ async def remove_tutorial(client, query):
     if not await is_check_admin(client, int(grp_id), user_id):
         return await query.answer("ɴᴇᴇᴅ ᴛᴏ ʙᴇ ᴀᴅᴍɪɴ ᴛᴏ ᴜꜱᴇ ᴛʜɪꜱ ✅.", show_alert=True)
 
-    suffix = "" if tutorial_num == "1" else f"_{'2' if tutorial_num == '2' else '3'}"
+    suffix = "" if tutorial_num == "1" else "_2"
     await delete_group_setting(int(grp_id), f'tutorial{suffix}')
     await query.answer(f"ᴛᴜᴛᴏʀɪᴀʟ {tutorial_num} ʀᴇᴍᴏᴠᴇᴅ!", show_alert=True)
     query.data = f'tutorial_menu#{tutorial_num}#{grp_id}'
@@ -716,7 +706,7 @@ async def set_tutorial(client, query):
         return await query.answer("ɴᴇᴇᴅ ᴛᴏ ʙᴇ ᴀᴅᴍɪɴ ᴛᴏ ᴜꜱᴇ ᴛʜɪꜱ ✅.", show_alert=True)
     await query.answer()
     settings = await get_settings(int(grp_id))
-    suffix = "" if tutorial_num == "1" else f"_{'2' if tutorial_num == '2' else '3'}"
+    suffix = "" if tutorial_num == "1" else "_2"
     tutorial_url = settings.get(f'tutorial{suffix}', "ʏᴏᴜ ᴅɪᴅɴ'ᴛ ꜱᴇᴛ ᴀɴᴅ ᴠᴀʟᴜᴇ ꜱᴏ ᴜꜱɪɴɢ ᴅᴇꜰᴀᴜʟᴛ ᴠᴀʟᴜᴇꜱ")
     query.data = f'tutorial_menu#{tutorial_num}#{grp_id}'
 

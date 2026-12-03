@@ -17,11 +17,12 @@ from pyrogram.errors import FloodWait, MediaEmpty, UserNotParticipant, ChannelIn
 from database.ia_filterdb import Media, Media2, get_file_details, unpack_new_file_id, get_bad_files, save_file
 from database.users_chats_db import db
 from info import (
-    LOG_CHANNEL, IMDB_TEMPLATE, IS_VERIFY, TUTORIAL, TUTORIAL_2, TUTORIAL_3, EMOJI_MODE, REACTIONS,
+    LOG_CHANNEL, IMDB_TEMPLATE, IS_VERIFY, TUTORIAL, TUTORIAL_2, EMOJI_MODE, REACTIONS,
     VERIFY_IMG, TWO_VERIFY_GAP, UPDATE_CHNL_LNK, PICS, PICS_URL, ADMINS, SUBSCRIPTION, OWNER_LNK , 
-    OWNER_UPI_ID, QR_CODE, AUTH_CHANNELS, AUTH_REQ_CHANNELS, FSUB_PICS, THREE_VERIFY_GAP, CUSTOM_FILE_CAPTION,
+    OWNER_UPI_ID, QR_CODE, AUTH_CHANNELS, AUTH_REQ_CHANNELS, FSUB_PICS, CUSTOM_FILE_CAPTION,
     COVERX, PROTECT_CONTENT, DELETE_TIME, PREMIUM_STREAM_MODE, STREAM_MODE, SUPPORT_CHAT_ID, REQST_CHANNEL,
-    LOG_CHANNEL, SHORTENER_API, SHORTENER_API2, SHORTENER_API3, SHORTENER_WEBSITE, SHORTENER_WEBSITE2, SHORTENER_WEBSITE3,
+    LOG_CHANNEL, SHORTENER_API, SHORTENER_API2, SHORTENER_WEBSITE, SHORTENER_WEBSITE2,
+    GRP_LNK, JOIN_CHNL_LNK, REALITY_LNK, SUPPORT_CHAT,
     TZ
 )
 from utils import get_settings, save_group_settings, is_subscribed, is_req_subscribed, get_size, get_shortlink, is_check_admin, temp, get_readable_time, get_time, generate_settings_text, clean_filename, get_random_mix_id
@@ -51,21 +52,12 @@ async def start(client, message):
             if not verify_id_info or verify_id_info["verified"]:
                 return await message.reply(script.LINK_EXPIRED_TXT)  
 
-            if await db.user_verified(user_id):
-                key = "third_time_verified"
-            else:
-                key = "second_time_verified" if await db.is_user_verified(user_id) else "last_verified"
+            key = "second_time_verified" if await db.use_second_shortener(user_id) else "last_verified"
             current_time = datetime.now(tz=TZ)
             await db.update_notcopy_user(user_id, {key:current_time})
             await db.update_verify_id_info(user_id, verify_id, {"verified":True})
-            if key == "third_time_verified": 
-                num = 3 
-            else: 
-                num =  2 if key == "second_time_verified" else 1 
-            if key == "third_time_verified": 
-                msg = script.THIRDT_VERIFY_COMPLETE_TEXT
-            else:
-                msg = script.SECOND_VERIFY_COMPLETE_TEXT if key == "second_time_verified" else script.VERIFY_COMPLETE_TEXT
+            num =  2 if key == "second_time_verified" else 1 
+            msg = script.SECOND_VERIFY_COMPLETE_TEXT if key == "second_time_verified" else script.VERIFY_COMPLETE_TEXT
             if message.command[1].startswith('sendall'):
                 verifiedfiles = f"https://telegram.me/{temp.U_NAME}?start=allfiles_{grp_id}_{file_id}"
             else:
@@ -77,7 +69,7 @@ async def start(client, message):
             reply_markup = InlineKeyboardMarkup(btn)
             dlt=await m.reply_photo(
                 photo=(VERIFY_IMG),
-                caption=msg.format(message.from_user.mention, get_readable_time(TWO_VERIFY_GAP)),
+                caption=msg.format(message.from_user.mention, get_readable_time(settings.get('verify_time', TWO_VERIFY_GAP))),
                 reply_markup=reply_markup,
                 parse_mode=enums.ParseMode.HTML
             )
@@ -112,6 +104,14 @@ async def start(client, message):
                     ],[
                         InlineKeyboardButton('ᴛᴏᴘ sᴇᴀʀᴄʜɪɴɢ ⭐', callback_data="topsearch"),
                         InlineKeyboardButton('ᴜᴘɢʀᴀᴅᴇ 🎟', callback_data="premium_info"),
+                    ],[
+                        InlineKeyboardButton('🌺 Jᴏɪɴ Uᴘᴅᴀᴛᴇ Cʜᴀɴɴᴇʟ 🌺', url=JOIN_CHNL_LNK),
+                        InlineKeyboardButton('♻️ Mᴏᴠɪᴇs Sᴇᴀʀᴄʜ Gʀᴏᴜᴘ ♻️', url=GRP_LNK)
+                    ],[
+                        InlineKeyboardButton('🥀 Cᴏᴍᴘʟᴀɪɴᴛ Sᴜᴘᴘᴏʀᴛ Gʀᴏᴜᴘ 🥀', url=SUPPORT_CHAT)
+                    ],[
+                        InlineKeyboardButton('🥰 Rᴇᴀʟɪᴛʏ Tᴠ Sʜᴏᴡs 🥰', url=REALITY_LNK),
+                        InlineKeyboardButton('📨 Oᴡɴᴇʀ Cᴏɴᴛᴀᴄᴛ 📨', url=OWNER_LNK)
                     ]]
             reply_markup = InlineKeyboardMarkup(buttons)
             current_time = datetime.now(TZ)
@@ -155,6 +155,14 @@ async def start(client, message):
                     ],[
                         InlineKeyboardButton('ᴛᴏᴘ sᴇᴀʀᴄʜɪɴɢ ⭐', callback_data="topsearch"),
                         InlineKeyboardButton('ᴜᴘɢʀᴀᴅᴇ 🎟', callback_data="premium_info"),
+                    ],[
+                        InlineKeyboardButton('🌺 Jᴏɪɴ Uᴘᴅᴀᴛᴇ Cʜᴀɴɴᴇʟ 🌺', url=JOIN_CHNL_LNK),
+                        InlineKeyboardButton('♻️ Mᴏᴠɪᴇs Sᴇᴀʀᴄʜ Gʀᴏᴜᴘ ♻️', url=GRP_LNK)
+                    ],[
+                        InlineKeyboardButton('🥀 Cᴏᴍᴘʟᴀɪɴᴛ Sᴜᴘᴘᴏʀᴛ Gʀᴏᴜᴘ 🥀', url=SUPPORT_CHAT)
+                    ],[
+                        InlineKeyboardButton('🥰 Rᴇᴀʟɪᴛʏ Tᴠ Sʜᴏᴡs 🥰', url=REALITY_LNK),
+                        InlineKeyboardButton('📨 Oᴡɴᴇʀ Cᴏɴᴛᴀᴄᴛ 📨', url=OWNER_LNK)
                     ]]
             reply_markup = InlineKeyboardMarkup(buttons)
             current_time = datetime.now(TZ)
@@ -317,33 +325,26 @@ async def start(client, message):
                 grp_id = int(grp_id)
                 settings = await get_settings(grp_id)
                 if settings.get("is_verify", IS_VERIFY):
-                    user_verified, is_second_shortener, is_third_shortener = await asyncio.gather(
-                        db.is_user_verified(user_id),
-                        db.use_second_shortener(user_id, settings.get('verify_time', TWO_VERIFY_GAP)),
-                        db.use_third_shortener(user_id, settings.get('third_verify_time', THREE_VERIFY_GAP))
+                    user_verified, is_second_shortener = await asyncio.gather(
+                        db.is_user_verified(user_id, settings.get('verify_time', TWO_VERIFY_GAP)),
+                        db.use_second_shortener(user_id)
                     )
-                    if not user_verified or is_second_shortener or is_third_shortener:
+                    if not user_verified:
                         verify_id = ''.join(random.choices(string.ascii_uppercase + string.digits, k=7))
                         await db.create_verify_id(user_id, verify_id)
                         temp.VERIFICATIONS[user_id] = grp_id
                         if message.command[1].startswith('allfiles'):
-                            verify = await get_shortlink(f"https://telegram.me/{temp.U_NAME}?start=sendall_{user_id}_{verify_id}_{file_id}", grp_id, is_second_shortener, is_third_shortener)
+                            verify = await get_shortlink(f"https://telegram.me/{temp.U_NAME}?start=sendall_{user_id}_{verify_id}_{file_id}", grp_id, is_second_shortener)
                         else:
-                            verify = await get_shortlink(f"https://telegram.me/{temp.U_NAME}?start=notcopy_{user_id}_{verify_id}_{file_id}", grp_id, is_second_shortener, is_third_shortener)
-                        if is_third_shortener:
-                            howtodownload = settings.get('tutorial_3', TUTORIAL_3)
-                        else:
-                            howtodownload = settings.get('tutorial_2', TUTORIAL_2) if is_second_shortener else settings.get('tutorial', TUTORIAL)
+                            verify = await get_shortlink(f"https://telegram.me/{temp.U_NAME}?start=notcopy_{user_id}_{verify_id}_{file_id}", grp_id, is_second_shortener)
+                        howtodownload = settings.get('tutorial_2', TUTORIAL_2) if is_second_shortener else settings.get('tutorial', TUTORIAL)
                         buttons = [[
                             InlineKeyboardButton(text="♻️ ᴄʟɪᴄᴋ ʜᴇʀᴇ ᴛᴏ ᴠᴇʀɪꜰʏ ♻️", url=verify)
                         ],[
                             InlineKeyboardButton(text="⁉️ ʜᴏᴡ ᴛᴏ ᴠᴇʀɪꜰʏ ⁉️", url=howtodownload)
                         ]]
                         reply_markup=InlineKeyboardMarkup(buttons)
-                        if await db.user_verified(user_id): 
-                            msg = script.THIRDT_VERIFICATION_TEXT
-                        else:            
-                            msg = script.SECOND_VERIFICATION_TEXT if is_second_shortener else script.VERIFICATION_TEXT
+                        msg = script.SECOND_VERIFICATION_TEXT if is_second_shortener else script.VERIFICATION_TEXT
                         n=await m.reply_text(
                             text=msg.format(message.from_user.mention),
                             protect_content = True,
@@ -1085,7 +1086,7 @@ async def save_caption(client, message):
     await client.send_message(LOG_CHANNEL, f"#Set_Caption\n\nɢʀᴏᴜᴘ ɴᴀᴍᴇ : {title}\n\nɢʀᴏᴜᴘ ɪᴅ: {grp_id}\nɪɴᴠɪᴛᴇ ʟɪɴᴋ : {invite_link}\n\nᴜᴘᴅᴀᴛᴇᴅ ʙʏ : {message.from_user.username}")
 
 
-@Client.on_message(filters.command(["set_tutorial", "set_tutorial_2", "set_tutorial_3"]))
+@Client.on_message(filters.command(["set_tutorial", "set_tutorial_2"]))
 async def set_tutorial(client, message: Message):
     grp_id = message.chat.id
     title = message.chat.title
@@ -1102,7 +1103,7 @@ async def set_tutorial(client, message: Message):
     except IndexError:
         return await message.reply_text(
             f"<b>ᴄᴏᴍᴍᴀɴᴅ ɪɴᴄᴏᴍᴘʟᴇᴛᴇ !!\n\nᴜꜱᴇ ʟɪᴋᴇ ᴛʜɪꜱ -</b>\n\n"
-            f"<code>/{message.command[0]} https://t.me/dreamxbotz</code>"
+            f"<code>/{message.command[0]} https://t.me/Mrn_Officialx</code>"
         )
     if message.command[0] == "set_tutorial":
         tutorial_key = "tutorial"
@@ -1177,9 +1178,6 @@ async def set_shortner(c, m):
 async def set_shortner_2(c, m):
     await handle_shortner_command(c, m, 'shortner_two', 'api_two', 'New_Shortner_Set_For_2nd_Verify', SHORTENER_WEBSITE2, SHORTENER_API2)
 
-@Client.on_message(filters.command('set_shortner_3'))
-async def set_shortner_3(c, m):
-    await handle_shortner_command(c, m, 'shortner_three', 'api_three', 'New_Shortner_Set_For_3rd_Verify', SHORTENER_WEBSITE3, SHORTENER_API3)
 
 @Client.on_message(filters.command('set_log_channel'))
 async def set_log(client, message):
@@ -1235,23 +1233,6 @@ async def set_time(client, message):
     await save_group_settings(grp_id, 'verify_time', time)
     await message.reply_text(f"<b>✅️ ꜱᴜᴄᴄᴇꜱꜱꜰᴜʟʟʏ ꜱᴇᴛ 2ɴᴅ ᴠᴇʀɪꜰʏ ᴛɪᴍᴇ ꜰᴏʀ {title}\n\nᴛɪᴍᴇ - <code>{time}</code></b>")
     await client.send_message(LOG_CHANNEL, f"#Set_2nd_Verify_Time\n\nɢʀᴏᴜᴘ ɴᴀᴍᴇ : {title}\n\nɢʀᴏᴜᴘ ɪᴅ : {grp_id}\n\nɪɴᴠɪᴛᴇ ʟɪɴᴋ : {invite_link}\n\nᴜᴘᴅᴀᴛᴇᴅ ʙʏ : {message.from_user.username}")
-@Client.on_message(filters.command('set_time_2'))
-async def set_time_2(client, message):
-    chat_type = message.chat.type
-    if chat_type not in [enums.ChatType.GROUP, enums.ChatType.SUPERGROUP]:
-        return await message.reply_text("<b>ᴜsᴇ ᴛʜɪs ᴄᴏᴍᴍᴀɴᴅ ɪɴ ɢʀᴏᴜᴘ...</b>")       
-    grp_id = message.chat.id
-    title = message.chat.title
-    invite_link = await client.export_chat_invite_link(grp_id)
-    if not await is_check_admin(client, grp_id, message.from_user.id):
-        return await message.reply_text(script.NT_ADMIN_ALRT_TXT)
-    try:
-        time = int(message.text.split(" ", 1)[1])
-    except Exception:
-        return await message.reply_text("<b>ᴄᴏᴍᴍᴀɴᴅ ɪɴᴄᴏᴍᴘʟᴇᴛᴇ\n\nᴜꜱᴇ ᴛʜɪꜱ ᴄᴏᴍᴍᴀɴᴅ ʟɪᴋᴇ ᴛʜɪꜱ - <code>/set_time 3600</code> [ ᴛɪᴍᴇ ᴍᴜꜱᴛ ʙᴇ ɪɴ ꜱᴇᴄᴏɴᴅꜱ ]</b>")   
-    await save_group_settings(grp_id, 'third_verify_time', time)
-    await message.reply_text(f"<b>✅️ ꜱᴜᴄᴄESꜱꜰᴜʟʟʏ ꜱᴇᴛ 3ʀᴅ ᴠᴇʀɪꜰʏ ᴛɪᴍᴇ ꜰᴏʀ {title}\n\nᴛɪᴍᴇ - <code>{time}</code></b>")
-    await client.send_message(LOG_CHANNEL, f"#Set_3rd_Verify_Time\n\nɢʀᴏᴜᴘ ɴᴀᴍᴇ : {title}\n\nɢʀᴏᴜᴘ ɪᴅ : {grp_id}\n\nɪɴᴠɪᴛᴇ ʟɪɴᴋ : {invite_link}\n\nᴜᴘᴅᴀᴛᴇᴅ ʙʏ : {message.from_user.username}")
 
 
 @Client.on_message(filters.command('details'))
@@ -1287,17 +1268,12 @@ async def reset_group_callback(client, callback_query):
         'api': SHORTENER_API,
         'shortner_two': SHORTENER_WEBSITE2,
         'api_two': SHORTENER_API2,
-        'shortner_three': SHORTENER_WEBSITE3,
-        'api_three': SHORTENER_API3,
         'custom_shortner': False,
         'custom_shortner_two': False,
-        'custom_shortner_three': False,
         'verify_time': TWO_VERIFY_GAP,
-        'third_verify_time': THREE_VERIFY_GAP,
         'template': IMDB_TEMPLATE,
         'tutorial': TUTORIAL,
         'tutorial_2': TUTORIAL_2,
-        'tutorial_3': TUTORIAL_3,
         'caption': CUSTOM_FILE_CAPTION,
         'log': LOG_CHANNEL,
         'is_verify': IS_VERIFY,

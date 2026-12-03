@@ -5,8 +5,8 @@ from info import (
     DATABASE_NAME,DATABASE_URI,DATABASE_URI2, MULTIPLE_DB, MAINTENANCE, PM_SEARCH,
     BUTTON_MODE, P_TTI_SHOW_OFF, PROTECT_CONTENT, IMDB, SPELL_CHECK_REPLY, MELCOW_NEW_USERS, 
     AUTO_DELETE, AUTO_FFILTER, MAX_BTN, IMDB_TEMPLATE, LOG_VR_CHANNEL, TUTORIAL, TUTORIAL_2,
-    TUTORIAL_3, SHORTENER_API, SHORTENER_API2, SHORTENER_API3, SHORTENER_WEBSITE, SHORTENER_WEBSITE2,
-    SHORTENER_WEBSITE3, IS_VERIFY, TWO_VERIFY_GAP, THREE_VERIFY_GAP, CUSTOM_FILE_CAPTION, AUTH_CHANNELS,
+    SHORTENER_API, SHORTENER_API2, SHORTENER_WEBSITE, SHORTENER_WEBSITE2,
+    IS_VERIFY, TWO_VERIFY_GAP, CUSTOM_FILE_CAPTION, AUTH_CHANNELS,
     MOVIE_UPDATE_NOTIFICATION, TZ
 )
 
@@ -176,16 +176,12 @@ class Database:
             'log': LOG_VR_CHANNEL,
             'tutorial': TUTORIAL,
             'tutorial_2': TUTORIAL_2,
-            'tutorial_3': TUTORIAL_3,
             'shortner': SHORTENER_WEBSITE,
             'api': SHORTENER_API,
             'shortner_two': SHORTENER_WEBSITE2,
             'api_two': SHORTENER_API2,
-            'shortner_three': SHORTENER_WEBSITE3,
-            'api_three': SHORTENER_API3,
             'is_verify': IS_VERIFY,
             'verify_time': TWO_VERIFY_GAP,
-            'third_verify_time': THREE_VERIFY_GAP,
             'caption': CUSTOM_FILE_CAPTION,
             'fsub': AUTH_CHANNELS,
         }
@@ -200,9 +196,6 @@ class Database:
             if not saved.get('custom_shortner_two'):
                 res['shortner_two'] = SHORTENER_WEBSITE2
                 res['api_two'] = SHORTENER_API2
-            if not saved.get('custom_shortner_three'):
-                res['shortner_three'] = SHORTENER_WEBSITE3
-                res['api_three'] = SHORTENER_API3
             return res
         else:
             return default.copy()
@@ -258,74 +251,28 @@ class Database:
         newvalues = {"$set": value}
         return await self.misc.update_one(myquery, newvalues)
 
-    async def is_user_verified(self, user_id):
+    async def _verify_times(self, user_id):
+        """Return (last 1st-shortener time, last 2nd-shortener time) as aware datetimes."""
         user = await self.get_notcopy_user(user_id)
-        try:
-            pastDate = user["last_verified"]
-        except Exception:
-            user = await self.get_notcopy_user(user_id)
-            pastDate = user["last_verified"]
-        pastDate = pastDate.astimezone(TZ)
-        current_time = datetime.datetime.now(tz=TZ)
-        seconds_since_midnight = (current_time - datetime.datetime(current_time.year, current_time.month, current_time.day, 0, 0, 0, tzinfo=TZ)).total_seconds()
-        time_diff = current_time - pastDate
-        total_seconds = time_diff.total_seconds()
-        return total_seconds <= seconds_since_midnight
+        oldest = datetime.datetime(2019, 1, 1, tzinfo=datetime.timezone.utc)
+        times = []
+        for key in ("last_verified", "second_time_verified"):
+            value = user.get(key) or oldest
+            if value.tzinfo is None:  # MongoDB returns naive UTC datetimes
+                value = value.replace(tzinfo=datetime.timezone.utc)
+            times.append(value)
+        return tuple(times)
 
-    async def user_verified(self, user_id):
-        user = await self.get_notcopy_user(user_id)
-        try:
-            pastDate = user["second_time_verified"]
-        except Exception:
-            user = await self.get_notcopy_user(user_id)
-            pastDate = user["second_time_verified"]
-        pastDate = pastDate.astimezone(TZ)
-        current_time = datetime.datetime.now(tz=TZ)
-        seconds_since_midnight = (current_time - datetime.datetime(current_time.year, current_time.month, current_time.day, 0, 0, 0, tzinfo=TZ)).total_seconds()
-        time_diff = current_time - pastDate
-        total_seconds = time_diff.total_seconds()
-        return total_seconds <= seconds_since_midnight
+    async def is_user_verified(self, user_id, gap):
+        """True while the latest verification is younger than `gap` seconds."""
+        latest = max(await self._verify_times(user_id))
+        return datetime.datetime.now(datetime.timezone.utc) - latest < datetime.timedelta(seconds=gap)
 
-    async def use_second_shortener(self, user_id, time):
-        user = await self.get_notcopy_user(user_id)
-        if not user.get("second_time_verified"):
-            await self.update_notcopy_user(user_id, {"second_time_verified":datetime.datetime(2019, 5, 17, 0, 0, 0, tzinfo=TZ)})
-            user = await self.get_notcopy_user(user_id)
-        if await self.is_user_verified(user_id):
-            try:
-                pastDate = user["last_verified"]
-            except Exception:
-                user = await self.get_notcopy_user(user_id)
-                pastDate = user["last_verified"]
-            pastDate = pastDate.astimezone(TZ)
-            current_time = datetime.datetime.now(tz=TZ)
-            time_difference = current_time - pastDate
-            if time_difference > datetime.timedelta(seconds=time):
-                pastDate = user["last_verified"].astimezone(TZ)
-                second_time = user["second_time_verified"].astimezone(TZ)
-                return second_time < pastDate
-        return False
+    async def use_second_shortener(self, user_id):
+        """Shorteners alternate: after the 1st comes the 2nd, then the 1st again."""
+        first, second = await self._verify_times(user_id)
+        return first > second
 
-    async def use_third_shortener(self, user_id, time):
-        user = await self.get_notcopy_user(user_id)
-        if not user.get("third_time_verified"):
-            await self.update_notcopy_user(user_id, {"third_time_verified":datetime.datetime(2018, 5, 17, 0, 0, 0, tzinfo=TZ)})
-            user = await self.get_notcopy_user(user_id)
-        if await self.user_verified(user_id):
-            try:
-                pastDate = user["second_time_verified"]
-            except Exception:
-                user = await self.get_notcopy_user(user_id)
-                pastDate = user["second_time_verified"]
-            pastDate = pastDate.astimezone(TZ)
-            current_time = datetime.datetime.now(tz=TZ)
-            time_difference = current_time - pastDate
-            if time_difference > datetime.timedelta(seconds=time):
-                pastDate = user["second_time_verified"].astimezone(TZ)
-                second_time = user["third_time_verified"].astimezone(TZ)
-                return second_time < pastDate
-        return False
-   
     async def create_verify_id(self, user_id: int, hash):
         res = {"user_id": user_id, "hash":hash, "verified":False}
         return await self.verify_id.insert_one(res)

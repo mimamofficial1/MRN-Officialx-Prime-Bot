@@ -5,7 +5,7 @@ import base64
 from pyrogram.file_id import FileId
 from typing import Dict, List
 from collections import defaultdict
-from pymongo.errors import DuplicateKeyError
+from pymongo.errors import DuplicateKeyError, BulkWriteError
 from umongo import Instance, Document, fields
 from motor.motor_asyncio import AsyncIOMotorClient
 from utils import get_settings, save_group_settings, LimitedDict
@@ -57,7 +57,7 @@ class Media(Document):
     cover = fields.StrField(allow_none=True)
 
     class Meta:
-        indexes = ("$file_name",)
+        indexes = ("$file_name", "file_unique_id")
         collection_name = COLLECTION_NAME
 
 
@@ -75,7 +75,7 @@ class Media2(Document):
 
 
     class Meta:
-        indexes = ("$file_name",)
+        indexes = ("$file_name", "file_unique_id")
         collection_name = COLLECTION_NAME
 
 
@@ -96,6 +96,89 @@ async def check_db_size(db):
     except Exception:
         logger.exception("Error checking database size")
         return 0
+
+
+def _build_record(media, model):
+    """Turn a Telegram media object into a database record (same fields as save_file)."""
+    file_id, file_ref = unpack_new_file_id(media.file_id)
+    file_name = re.sub(
+        r"[_\-\.#+$%^&*()!~`,;:\"'?/<>\[\]{}=|\\]", " ", str(media.file_name)
+    )
+    cover_media = getattr(media, "video_cover", None) or getattr(media, "cover", None)
+    record = model(
+        file_id=file_id,
+        file_unique_id=getattr(media, "file_unique_id", None),
+        file_ref=file_ref,
+        file_name=re.sub(r"\s+", " ", file_name).strip(),
+        file_size=media.file_size,
+        file_type=media.file_type,
+        mime_type=media.mime_type,
+        caption=(media.caption.html if media.caption and INDEX_CAPTION else None),
+        cover=getattr(cover_media, "file_id", None) if COVERX else None,
+    )
+    record.required_validate()
+    return record.to_mongo()
+
+
+async def save_files_bulk(medias):
+    """Save many files with one duplicate query and one insert.
+
+    Returns (saved, duplicates, errors). Used by channel indexing.
+    """
+    if not medias:
+        return 0, 0, 0
+    model = Media
+    if MULTIPLE_DB and await check_db_size(db) >= 407:
+        model = Media2
+
+    docs, duplicates, errors = {}, 0, 0
+    seen_unique = set()
+    for media in medias:
+        try:
+            doc = _build_record(media, model)
+        except Exception:
+            logger.exception("Could not read file %s", getattr(media, "file_name", None))
+            errors += 1
+            continue
+        unique = doc.get("file_unique_id")
+        if doc["_id"] in docs or (unique and unique in seen_unique):
+            duplicates += 1
+            continue
+        docs[doc["_id"]] = doc
+        seen_unique.add(unique)
+
+    if not docs:
+        return 0, duplicates, errors
+
+    query = {"$or": [
+        {"_id": {"$in": list(docs)}},
+        {"file_unique_id": {"$in": [u for u in seen_unique if u]}},
+    ]}
+    known_ids, known_unique = set(), set()
+    for existing in ([Media, Media2] if MULTIPLE_DB else [Media]):
+        async for row in existing.collection.find(query, {"file_unique_id": 1}):
+            known_ids.add(row["_id"])
+            if row.get("file_unique_id"):
+                known_unique.add(row["file_unique_id"])
+
+    fresh = [
+        doc for key, doc in docs.items()
+        if key not in known_ids and doc.get("file_unique_id") not in known_unique
+    ]
+    duplicates += len(docs) - len(fresh)
+    if not fresh:
+        return 0, duplicates, errors
+
+    try:
+        await model.collection.insert_many(fresh, ordered=False)
+        return len(fresh), duplicates, errors
+    except BulkWriteError as e:
+        failed = e.details.get("writeErrors", [])
+        repeated = sum(1 for item in failed if item.get("code") == 11000)
+        if len(failed) > repeated:
+            logger.error("Bulk save errors: %s", failed[0].get("errmsg"))
+        return (e.details.get("nInserted", 0), duplicates + repeated,
+                errors + len(failed) - repeated)
 
 
 async def save_file(media):

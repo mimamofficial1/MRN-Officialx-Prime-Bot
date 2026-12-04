@@ -17,6 +17,7 @@ lock = asyncio.Lock()
 
 PROGRESS_INTERVAL = 20  # seconds between progress edits (editing every batch causes FloodWait)
 FETCH_RETRIES = 5
+SEARCH_PARALLEL = 4  # requests run together while looking for the first file
 
 
 async def fetch_batch(client, chat, message_ids):
@@ -141,6 +142,32 @@ async def set_skip_number(client, message):
     else:
         await message.reply("Give me a skip number")
 
+async def find_first_file(client, chat, last_id, on_progress=None):
+    """Return the ID of the first video/audio/document, checking every message ID.
+
+    Returns None if there is no such message or the user cancelled.
+    """
+    wanted = (enums.MessageMediaType.VIDEO, enums.MessageMediaType.AUDIO, enums.MessageMediaType.DOCUMENT)
+    window = 200 * SEARCH_PARALLEL
+    next_report = time.time() + PROGRESS_INTERVAL
+    for start in range(1, last_id + 1, window):
+        if temp.CANCEL:
+            return None
+        end = min(start + window, last_id + 1)
+        results = await asyncio.gather(*(
+            fetch_batch(client, chat, list(range(i, min(i + 200, end))))
+            for i in range(start, end, 200)
+        ))
+        for offset, messages in enumerate(results):  # results keep the ID order
+            for index, message in enumerate(messages):
+                if not message.empty and message.media in wanted:
+                    return start + offset * 200 + index
+        if on_progress and time.time() >= next_report:
+            next_report = time.time() + PROGRESS_INTERVAL
+            await on_progress(end - 1)
+    return None
+
+
 def get_progress_bar(percent, length=10):
     """Creates an emoji-based progress bar."""
     filled = int(length * percent / 100)
@@ -159,8 +186,33 @@ async def index_files_to_db(lst_msg_id, chat, msg, client):
 
     async with lock:
         try:
-            current = temp.CURRENT
             temp.CANCEL = False
+            skip = temp.CURRENT
+            if not skip:  # no /setskip given: detect where the messages start
+                await msg.edit(
+                    "🔎 Finding where the files start...",
+                    reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('Cancel', callback_data='index_cancel')]])
+                )
+                async def report(checked):
+                    try:
+                        await msg.edit(
+                            f"🔎 Finding the first file...\nChecked: <code>{checked}</code> / <code>{lst_msg_id}</code>",
+                            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('Cancel', callback_data='index_cancel')]])
+                        )
+                    except Exception:
+                        pass
+
+                try:
+                    first = await find_first_file(client, chat, lst_msg_id, report)
+                except Exception:
+                    logger.exception("Auto skip failed, indexing from the beginning")
+                    skip = 0
+                else:
+                    if first is None:
+                        await msg.edit("🛑 Indexing Cancelled!" if temp.CANCEL else "🚫 No files found in this channel.")
+                        return
+                    skip = first - 1
+            current = skip
             total_messages = lst_msg_id
             total_fetch = lst_msg_id - current
             if total_messages <= 0:
@@ -173,6 +225,7 @@ async def index_files_to_db(lst_msg_id, chat, msg, client):
             next_edit = 0
             await msg.edit(
                 f"📊 Indexing Starting......\n"
+                f"⏭️ Skipped up to ID: <code>{skip}</code>\n"
                 f"💬 Total Messages: <code>{total_messages}</code>\n"
                 f"📋 Total Fetch: <code> {total_fetch}</code>\n"
                 f"⏰ Elapsed: <code>{get_readable_time(time.time() - start_time)}</code>",
@@ -233,7 +286,7 @@ async def index_files_to_db(lst_msg_id, chat, msg, client):
                     continue
                 next_edit = time.time() + PROGRESS_INTERVAL
                 elapsed = time.time() - start_time
-                progress = current - temp.CURRENT
+                progress = current - skip
                 percentage = (progress / total_fetch) * 100 if total_fetch > 0 else 100
                 eta = elapsed / progress * (total_fetch - progress) if progress else 0
                 progress_bar = get_progress_bar(int(percentage))

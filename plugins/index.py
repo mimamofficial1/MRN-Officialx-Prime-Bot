@@ -6,7 +6,7 @@ from pyrogram import Client, filters, enums
 from pyrogram.errors.exceptions.bad_request_400 import ChannelInvalid, ChatAdminRequired, UsernameInvalid, UsernameNotModified, ChannelPrivate
 from pyrogram.errors import FloodWait, MessageNotModified
 from info import ADMINS, INDEX_REQ_CHANNEL as LOG_CHANNEL
-from database.ia_filterdb import save_file
+from database.ia_filterdb import save_files_bulk
 from pyrogram.types import InlineKeyboardMarkup, InlineKeyboardButton
 from utils import temp, get_readable_time
 from math import ceil
@@ -246,7 +246,7 @@ async def index_files_to_db(lst_msg_id, chat, msg, client):
                     errors += len(message_ids)
                     current += len(message_ids)
                     continue
-                save_tasks = []
+                medias = []
                 for message in messages:
                     current += 1
                     try:
@@ -265,23 +265,19 @@ async def index_files_to_db(lst_msg_id, chat, msg, client):
                             continue
                         media.file_type = message.media.value
                         media.caption = message.caption
-                        save_tasks.append(save_file(media))
+                        medias.append(media)
 
                     except Exception:
                         errors += 1
                         continue
-                results = await asyncio.gather(*save_tasks, return_exceptions=True)
-                for result in results:
-                    if isinstance(result, Exception):
-                        errors += 1
-                    else:
-                        ok, code = result
-                        if ok:
-                            total_files += 1
-                        elif code == 0:
-                            duplicate += 1
-                        elif code == 2:
-                            errors += 1
+                try:
+                    saved, repeated, failed = await save_files_bulk(medias)
+                    total_files += saved
+                    duplicate += repeated
+                    errors += failed
+                except Exception:
+                    logger.exception("Could not save files %s-%s", start_id, end_id)
+                    errors += len(medias)
                 if time.time() < next_edit:
                     continue
                 next_edit = time.time() + PROGRESS_INTERVAL

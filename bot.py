@@ -91,7 +91,10 @@ async def dreamxbotz_start():
     today = date.today()
     now = datetime.now(TZ)
     current_time = now.strftime("%I:%M:%S %p")
-    await dreamxbotz.send_message(chat_id=LOG_CHANNEL, text=script.RESTART_TXT.format(temp.B_LINK, today, current_time, TIMEZONE))
+    try:  # a blocked restart notice (e.g. FloodWait) must not stop the bot from starting
+        await dreamxbotz.send_message(chat_id=LOG_CHANNEL, text=script.RESTART_TXT.format(temp.B_LINK, today, current_time, TIMEZONE))
+    except Exception as e:
+        logger.warning("Restart message not sent: %s", e)
     app = web.AppRunner(await web_server())
     await app.setup()
     bind_address = "0.0.0.0"

@@ -15,6 +15,25 @@ logger = logging.getLogger(__name__)
 
 lock = asyncio.Lock()
 
+PROGRESS_INTERVAL = 20  # seconds between progress edits (editing every batch causes FloodWait)
+FETCH_RETRIES = 5
+
+
+async def fetch_batch(client, chat, message_ids):
+    """get_messages that waits out FloodWait instead of skipping the batch."""
+    attempts = 0
+    while True:
+        try:
+            return await client.get_messages(chat, message_ids)
+        except FloodWait as e:
+            logger.warning("Indexing FloodWait: sleeping %s seconds", e.value)
+            await asyncio.sleep(e.value + 1)
+        except Exception:
+            attempts += 1
+            if attempts >= FETCH_RETRIES:
+                raise
+            await asyncio.sleep(2 * attempts)
+
 @Client.on_callback_query(filters.regex(r'^index'))
 async def index_files(client, query):
     if query.data.startswith('index_cancel'):
@@ -150,8 +169,8 @@ async def index_files_to_db(lst_msg_id, chat, msg, client):
                     reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('Close', callback_data='close_data', style=enums.ButtonStyle.DANGER)]])
                 )
                 return
-            batches = ceil(total_messages / BATCH_SIZE)
-            batch_times = []
+            batches = ceil(max(total_fetch, 0) / BATCH_SIZE)
+            next_edit = 0
             await msg.edit(
                 f"📊 Indexing Starting......\n"
                 f"💬 Total Messages: <code>{total_messages}</code>\n"
@@ -162,15 +181,15 @@ async def index_files_to_db(lst_msg_id, chat, msg, client):
             for batch in range(batches):
                 if temp.CANCEL:
                     break
-                batch_start = time.time()
                 start_id = current + 1
                 end_id = min(current + BATCH_SIZE, lst_msg_id)
                 message_ids = range(start_id, end_id + 1)
                 try:
-                    messages = await client.get_messages(chat, list(message_ids))
+                    messages = await fetch_batch(client, chat, list(message_ids))
                     if not isinstance(messages, list):
                         messages = [messages]
                 except Exception:
+                    logger.exception("Could not fetch messages %s-%s", start_id, end_id)
                     errors += len(message_ids)
                     current += len(message_ids)
                     continue
@@ -210,13 +229,13 @@ async def index_files_to_db(lst_msg_id, chat, msg, client):
                             duplicate += 1
                         elif code == 2:
                             errors += 1
-                batch_time = time.time() - batch_start
-                batch_times.append(batch_time)
+                if time.time() < next_edit:
+                    continue
+                next_edit = time.time() + PROGRESS_INTERVAL
                 elapsed = time.time() - start_time
                 progress = current - temp.CURRENT
                 percentage = (progress / total_fetch) * 100 if total_fetch > 0 else 100
-                avg_batch_time = sum(batch_times) / len(batch_times) if batch_times else 1
-                eta = (total_fetch - progress) / BATCH_SIZE * avg_batch_time
+                eta = elapsed / progress * (total_fetch - progress) if progress else 0
                 progress_bar = get_progress_bar(int(percentage))
                 try:
                     await msg.edit(
@@ -224,7 +243,7 @@ async def index_files_to_db(lst_msg_id, chat, msg, client):
                         f"{progress_bar} <code>{percentage:.1f}%</code>\n\n"
                         f"Total Messages: <code>{total_messages}</code>\n"
                         f"Total Fetched: <code>{total_fetch}</code>\n"
-                        f"Fetched: <code>{current}</code>\n"
+                        f"Last Message ID Done: <code>{current}</code>\n"
                         f"Saved: <code>{total_files}</code>\n"
                         f"Duplicates: <code>{duplicate}</code>\n"
                         f"Deleted: <code>{deleted}</code>\n"
@@ -235,7 +254,7 @@ async def index_files_to_db(lst_msg_id, chat, msg, client):
                         reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('Cancel', callback_data='index_cancel')]])
                     )
                 except FloodWait as e:
-                    await asyncio.sleep(e.value)
+                    next_edit = time.time() + e.value  # skip edits, keep indexing
                 except (MessageNotModified, Exception):
                     pass
             elapsed = time.time() - start_time

@@ -15,7 +15,7 @@ logger = logging.getLogger(__name__)
 
 lock = asyncio.Lock()
 
-PROGRESS_INTERVAL = 20  # seconds between progress edits (editing every batch causes FloodWait)
+PROGRESS_INTERVAL = 60  # seconds between progress edits (frequent edits risk FloodWait)
 FETCH_RETRIES = 5
 SEARCH_PARALLEL = 4  # requests run together while looking for the first file
 

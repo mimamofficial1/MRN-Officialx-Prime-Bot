@@ -306,7 +306,11 @@ async def get_poster(query, bulk=False, id=False, file=None):
     else:
         movieid_str = query
 
-    movie = await asyncio.to_thread(imdb.get_movie, movieid_str)
+    try:
+        movie = await asyncio.to_thread(imdb.get_movie, movieid_str)
+    except Exception as e:  # imdbkit can crash while parsing some titles
+        logger.warning("IMDb details failed for %s: %s", movieid_str, e)
+        return None
     if not movie:
         return None
 

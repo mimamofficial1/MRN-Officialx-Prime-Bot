@@ -281,8 +281,8 @@ async def _fetch_tmdb_data(query: str, api_key=None):
 
 
 async def get_movie_details(query, bulk=False, id=False, file=None):
+    from utils import listx_to_str, imdb
     if not id:
-        from utils import listx_to_str, imdb
         query = (query.strip()).lower()
         title = query
         year_val = None
@@ -324,7 +324,11 @@ async def get_movie_details(query, bulk=False, id=False, file=None):
     else:
         movieid_str = query
 
-    movie = await asyncio.to_thread(imdb.get_movie, movieid_str)
+    try:
+        movie = await asyncio.to_thread(imdb.get_movie, movieid_str)
+    except Exception as e:  # imdbkit can crash while parsing some titles
+        logger.warning("IMDb details failed for %s: %s", movieid_str, e)
+        return None
     if not movie:
         return None
 

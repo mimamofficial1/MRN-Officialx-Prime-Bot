@@ -6,7 +6,7 @@ from pyrogram import Client, filters, enums
 from pyrogram.types import LinkPreviewOptions, InlineKeyboardButton, InlineKeyboardMarkup
 from pyrogram.errors.exceptions.bad_request_400 import MessageTooLong, PeerIdInvalid
 from pyrogram.errors import ChatAdminRequired
-from info import ADMINS, MULTIPLE_DB, LOG_CHANNEL, OWNER_LNK, MELCOW_PHOTO
+from info import ADMINS, ADMIN_ONLY_GROUPS, MULTIPLE_DB, LOG_CHANNEL, OWNER_LNK, MELCOW_PHOTO
 from database.users_chats_db import db
 from database.ia_filterdb import Media, Media2, db as db_stats, db2 as db2_stats, client as mongo_client, client2 as mongo_client2
 from utils import get_size, temp, get_settings, get_readable_time
@@ -21,6 +21,24 @@ logger = logging.getLogger(__name__)
 async def save_group(client, message):
     dreamx_check = [u.id for u in message.new_chat_members]
     if temp.ME in dreamx_check:
+        adder = message.from_user.id if message.from_user else None
+        if ADMIN_ONLY_GROUPS and adder not in ADMINS:
+            try:
+                await message.reply_text(
+                    "<b>⛔ ʏᴇ ʙᴏᴛ ꜱɪʀꜰ ᴏᴡɴᴇʀ ᴋᴇ ɢʀᴏᴜᴘ ᴍᴇɪɴ ᴄʜᴀʟᴛᴀ ʜᴀɪ.</b>\n\nᴀᴘɴᴇ ɢʀᴏᴜᴘ ᴍᴇɪɴ ᴜꜱᴇ ᴋᴀʀɴᴇ ᴋᴇ ʟɪʏᴇ ᴏᴡɴᴇʀ ꜱᴇ ᴄᴏɴᴛᴀᴄᴛ ᴋᴀʀᴇɪɴ.",
+                    reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('📌 ᴄᴏɴᴛᴀᴄᴛ ᴏᴡɴᴇʀ 📌', url=OWNER_LNK)]]))
+            except Exception:
+                pass
+            try:
+                await client.send_message(LOG_CHANNEL, f"⛔ Bot add karne ki koshish (blocked)\n\nGroup: {message.chat.title} (<code>{message.chat.id}</code>)\nBy: {message.from_user.mention if message.from_user else 'Anonymous'} (<code>{adder}</code>)")
+            except Exception:
+                pass
+            try:
+                await db.delete_chat(message.chat.id)
+            except Exception:
+                pass
+            await client.leave_chat(message.chat.id)
+            return
         if not await db.get_chat(message.chat.id):
             total=await client.get_chat_members_count(message.chat.id)
             dreamx_botz = message.from_user.mention if message.from_user else "Anonymous" 

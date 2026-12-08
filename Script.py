@@ -207,7 +207,7 @@ Nᴀᴍᴇ - {}
 
     REFER_INVITED_ALRT = """<b>ʏᴏᴜ ʜᴀᴠᴇ ʙᴇᴇɴ sᴜᴄᴄᴇssꜰᴜʟʟʏ ɪɴᴠɪᴛᴇᴅ ʙʏ {}!</b>"""
 
-    FORCESUB_TXT = """<b>✨ Hey {}, Welcome To Our File Store Bot! 🔥
+    FORCESUB_TXT = """<b>✨ Hey {}, Welcome To Our Auto Filter Bot! 🔥
 
 🎬 Latest Movies | TV Shows | Web Series 💻
 

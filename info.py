@@ -92,6 +92,8 @@ DATABASE_NAME = environ.get('DATABASE_NAME', 'Cluster0')
 COLLECTION_NAME = environ.get('COLLECTION_NAME', 'dreamcinezone_files')
 
 # Secondary MongoDB for multiple DB load balancing
+# True = only owner/ADMINS can add the bot to a group; if anyone else adds it, the bot leaves
+ADMIN_ONLY_GROUPS = is_enabled(environ.get('ADMIN_ONLY_GROUPS', 'True'), True)
 MULTIPLE_DB = is_enabled(os.environ.get('MULTIPLE_DB', "False"), False)
 DATABASE_URI2 = environ.get('DATABASE_URI2', '')
 
@@ -107,10 +109,10 @@ if not MULTIPLE_DB:
 PICS_URL = (environ.get('PICS_URL', 'https://api.aniwallpaper.workers.dev/random?type=girl')).split()
 PICS = (environ.get('PICS', 'https://graph.org/file/56b5deb73f3b132e2bb73.jpg https://graph.org/file/5303692652d91d52180c2.jpg https://graph.org/file/425b6f46efc7c6d64105f.jpg https://graph.org/file/876867e761c6c7a29855b.jpg https://i.postimg.cc/8C15CQ5y/1.png https://i.postimg.cc/gcNtrv0m/2.png https://i.postimg.cc/cHD71BBz/3.png https://i.postimg.cc/F1XYhY8q/4.png https://i.postimg.cc/1tNwGVxC/5.png https://i.postimg.cc/dtW30QpL/6.png https://i.postimg.cc/139dvs3c/7.png https://i.postimg.cc/QtXVtB8K/8.png https://i.postimg.cc/y8j8G1XV/9.png https://i.postimg.cc/zDF6KyJX/10.png https://i.postimg.cc/fyycVqzd/11.png https://i.postimg.cc/26ZBtBZr/13.png https://i.postimg.cc/PJn8nrWZ/14.png https://i.postimg.cc/cC7txyhz/15.png https://i.postimg.cc/kX9tjGXP/16.png https://i.postimg.cc/zXjH4NVb/17.png https://i.postimg.cc/sggGrLhn/18.png https://i.postimg.cc/y8pgYTh7/19.png')).split()
 NOR_IMG = environ.get("NOR_IMG", 'https://graph.org/file/e20b5fdaf217252964202.jpg')
-MELCOW_PHOTO = environ.get("MELCOW_PHOTO", 'https://i.ibb.co/bjYTkYgc/photo-AQADTRZr-Gw-Fbi-FR.jpg')
-SPELL_IMG = environ.get("SPELL_IMG", 'https://i.ibb.co/bgrtkhv7/photo-AQADSx-Zr-Gw-Fbi-FR.jpg')
+MELCOW_PHOTO = environ.get("MELCOW_PHOTO", 'https://files.catbox.moe/yhzga3.jpg')
+SPELL_IMG = environ.get("SPELL_IMG", 'https://graph.org/file/13702ae26fb05df52667c.jpg')
 SUBSCRIPTION = environ.get('SUBSCRIPTION', 'https://i.ibb.co/TD2hP2zz/photo-AQAD8h-Nr-Gw-Fbi-FR.jpg')
-FSUB_PICS = (environ.get('FSUB_PICS', 'https://i.ibb.co/1Y9rZYQd/photo-AQADTh-Zr-Gw-Fbi-FR.jpg')).split()
+FSUB_PICS = (environ.get('FSUB_PICS', 'https://files.catbox.moe/3ml4e3.jpg')).split()
 
 # Timezone settings
 TIMEZONE = environ.get('TIMEZONE', 'Asia/Kolkata')
@@ -200,7 +202,7 @@ LANDSCAPE_POSTER = is_enabled(environ.get('LANDSCAPE_POSTER', "True"), True)
 # ==============================================================================
 IS_VERIFY = is_enabled(environ.get('IS_VERIFY', 'True'), True)
 LOG_VR_CHANNEL = int(environ.get('LOG_VR_CHANNEL', '-1002399750144'))
-VERIFY_IMG = environ.get("VERIFY_IMG", 'https://i.ibb.co/jk1SWG8v/photo-AQADVRZr-Gw-Fbi-FR.jpg')
+VERIFY_IMG = environ.get("VERIFY_IMG", 'https://files.catbox.moe/83oivt.jpg')
 
 # Tutorial Links
 TUTORIAL = environ.get("TUTORIAL", 'https://t.me/MRN_Tutorial/1974')
@@ -222,8 +224,8 @@ TWO_VERIFY_GAP = int(environ.get('TWO_VERIFY_GAP', '43200'))       # 20 minutes
 # ==============================================================================
 # 8. PREMIUM PLANS & PAYMENT CONFIGURATION
 # ==============================================================================
-QR_CODE = environ.get('QR_CODE', 'https://i.ibb.co/GfDSyrVc/Super-money-QR-Payment-Poster.png')
-OWNER_UPI_ID = environ.get('OWNER_UPI_ID', 'm.imam.4@superyes')
+QR_CODE = environ.get('QR_CODE', 'https://files.catbox.moe/x5j7is.jpg')
+OWNER_UPI_ID = environ.get('OWNER_UPI_ID', 'Mrn-Officialx@axl')
 
 # Stars / Premium Pricing Structure {Amount: "Duration"}
 STAR_PREMIUM_PLANS = {

@@ -345,12 +345,23 @@ async def start(client, message):
                         ]]
                         reply_markup=InlineKeyboardMarkup(buttons)
                         msg = script.SECOND_VERIFICATION_TEXT if is_second_shortener else script.VERIFICATION_TEXT
-                        n=await m.reply_text(
-                            text=msg.format(message.from_user.mention),
-                            protect_content = True,
-                            reply_markup=reply_markup,
-                            parse_mode=enums.ParseMode.HTML
-                        )
+                        caption = msg.format(message.from_user.mention)
+                        try:
+                            n = await m.reply_photo(
+                                photo=VERIFY_IMG,
+                                caption=caption,
+                                protect_content=True,
+                                reply_markup=reply_markup,
+                                parse_mode=enums.ParseMode.HTML
+                            )
+                        except Exception as e:  # bad image link or caption too long: send plain text instead
+                            logger.warning("Verify image not sent, using text: %s", e)
+                            n = await m.reply_text(
+                                text=caption,
+                                protect_content=True,
+                                reply_markup=reply_markup,
+                                parse_mode=enums.ParseMode.HTML
+                            )
                         await asyncio.sleep(300) 
                         await n.delete()
                         await m.delete()

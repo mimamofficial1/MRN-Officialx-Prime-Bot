@@ -270,7 +270,7 @@ Nᴀᴍᴇ : {}
 
 Mᴇꜱꜱᴀɢᴇ : <b>{}</b>"""
     
-    CAPTION = """<b><a href="https://t.me/Mrn_Officialx">{file_name}</a></b>\n<b>➖➖➖➖➖➖➖➖➖➖➖➖➖➖➖➖➖\n🔰 ᴘᴏᴡᴇʀᴇᴅ ʙʏ ➥ @Mrn_Officialx\n👑 ᴘʀᴇᴍɪᴜᴍ ᴀᴄᴄᴇꜱꜱ ➥ @Mimam_Officialx</b>"""
+    CAPTION = """<b>{file_name}</b>\n<b>➖➖➖➖➖➖➖➖➖➖➖➖➖➖➖➖➖\nʙᴇꜱᴛ ᴛᴇʟᴇɢʀᴀᴍ ᴘʀᴇᴍɪᴜᴍ ᴄʜᴀɴɴᴇʟ 🥰\nʙᴜʏ ᴀɴᴅ ᴊᴏɪɴ ᴡɪᴛʜ ᴜꜱ ~ @Mrn_Officialx_Premium</b>"""
 
     
     MOVIE_UPDATE_NOTIFY_TXT = """

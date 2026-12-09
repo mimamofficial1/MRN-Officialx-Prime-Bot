@@ -202,7 +202,8 @@ LANDSCAPE_POSTER = is_enabled(environ.get('LANDSCAPE_POSTER', "True"), True)
 # ==============================================================================
 IS_VERIFY = is_enabled(environ.get('IS_VERIFY', 'True'), True)
 LOG_VR_CHANNEL = int(environ.get('LOG_VR_CHANNEL', '-1002399750144'))
-VERIFY_IMG = environ.get("VERIFY_IMG", 'https://i.ibb.co/s9jd1fHL/photo-AQADHxdr-G2v-Aw-VR.jpg')
+VERIFY_PRE_IMG = environ.get("VERIFY_PRE_IMG", 'https://i.ibb.co/vCqmVLfh/photo-AQADHhdr-G2v-Aw-VR.jpg')  # shown BEFORE verification
+VERIFY_IMG = environ.get("VERIFY_IMG", 'https://i.ibb.co/s9jd1fHL/photo-AQADHxdr-G2v-Aw-VR.jpg')          # shown AFTER verification is done
 
 # Tutorial Links
 TUTORIAL = environ.get("TUTORIAL", 'https://t.me/MRN_Tutorial/1974')

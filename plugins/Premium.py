@@ -3,7 +3,7 @@ from pyrogram import enums
 import logging
 import datetime
 from Script import script 
-from info import ADMINS, PREMIUM_LOGS, STAR_PREMIUM_PLANS, SUBSCRIPTION, TZ
+from info import ADMINS, PREMIUM_LOGS, STAR_PREMIUM_PLANS, SUBSCRIPTION, TZ, NOPLAN_IMG, PLAN_ACTIVE_IMG
 from utils import get_seconds, temp
 from database.users_chats_db import db 
 import asyncio
@@ -69,7 +69,7 @@ async def myplan(client, message):
             )
 
             await message.reply_photo(
-                photo=SUBSCRIPTION, 
+                photo=PLAN_ACTIVE_IMG,
                 caption=caption,
                 reply_markup=InlineKeyboardMarkup(
                     [[InlineKeyboardButton("🔥 ᴇxᴛᴇɴᴅ ᴘʟᴀɴ", callback_data="premium_info")]]
@@ -77,7 +77,7 @@ async def myplan(client, message):
             )
         else:
             await message.reply_photo(
-                photo="https://i.ibb.co/gMrpRQWP/photo-2025-07-09-05-21-32-7524948058832896004.jpg", 
+                photo=NOPLAN_IMG,
                 caption=(
                     f"<b>ʜᴇʏ {user},\n\n"
                     f"ʏᴏᴜ ᴅᴏɴ'ᴛ ʜᴀᴠᴇ ᴀɴ ᴀᴄᴛɪᴠᴇ ᴘʀᴇᴍɪᴜᴍ ᴘʟᴀɴ.\n"

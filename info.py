@@ -111,6 +111,15 @@ PICS = (environ.get('PICS', 'https://graph.org/file/56b5deb73f3b132e2bb73.jpg ht
 NOR_IMG = environ.get("NOR_IMG", 'https://graph.org/file/e20b5fdaf217252964202.jpg')
 MELCOW_PHOTO = environ.get("MELCOW_PHOTO", 'https://i.ibb.co/8gJHWY9p/photo-AQADYBNr-G4-Z2-AAFXfg.jpg')
 SPELL_IMG = environ.get("SPELL_IMG", 'https://i.ibb.co/bgrtkhv7/photo-AQADSx-Zr-Gw-Fbi-FR.jpg')
+TRIAL_IMG = environ.get('TRIAL_IMG', 'https://i.ibb.co/Crsy93T/photo-AQADth-Rr-G2v-Ay-VR.jpg')    # free trial activated
+DISCLAIMER_IMG = environ.get('DISCLAIMER_IMG', 'https://i.ibb.co/zhmFKYyp/photo-AQADu-BRr-G2v-Ay-VR.jpg')    # disclaimer
+SOURCE_IMG = environ.get('SOURCE_IMG', 'https://i.ibb.co/zW4fj903/photo-AQADux-Rr-G2v-Ay-VR.jpg')    # source / want a bot
+UPI_IMG = environ.get('UPI_IMG', 'https://i.ibb.co/k2dZxYJS/file-0000000049148211a4cdb7a25a9cbe6f.png')    # pay via UPI
+STARS_IMG = environ.get('STARS_IMG', 'https://i.ibb.co/xt4Z6XX8/file-00000000a5008211976704f9e972afd2.png')    # pay with Telegram Stars
+HELP_IMG = environ.get('HELP_IMG', 'https://i.ibb.co/W4Dm5NCx/file-00000000c8708211ae5ffd1a74cbd240.png')    # how to request
+NOPLAN_IMG = environ.get('NOPLAN_IMG', 'https://i.ibb.co/k65BmjfK/file-0000000077c48211858a279d4bc0b336.png')    # /myplan, no premium
+PLAN_ACTIVE_IMG = environ.get('PLAN_ACTIVE_IMG', 'https://i.ibb.co/qYR5Ybds/file-00000000db5c82118004b01addba64b6.png')    # /myplan, premium active
+REFER_IMG = environ.get('REFER_IMG', 'https://i.ibb.co/b5rJ4DB9/photo-AQADt-RRr-G2v-Ay-VR.jpg')    # refer & earn
 SUBSCRIPTION = environ.get('SUBSCRIPTION', 'https://i.ibb.co/TD2hP2zz/photo-AQAD8h-Nr-Gw-Fbi-FR.jpg')
 FSUB_PICS = (environ.get('FSUB_PICS', 'https://i.ibb.co/1Y9rZYQd/photo-AQADTh-Zr-Gw-Fbi-FR.jpg')).split()
 
@@ -202,7 +211,7 @@ LANDSCAPE_POSTER = is_enabled(environ.get('LANDSCAPE_POSTER', "True"), True)
 # ==============================================================================
 IS_VERIFY = is_enabled(environ.get('IS_VERIFY', 'True'), True)
 LOG_VR_CHANNEL = int(environ.get('LOG_VR_CHANNEL', '-1002399750144'))
-VERIFY_PRE_IMG = environ.get("VERIFY_PRE_IMG", 'https://i.ibb.co/vCqmVLfh/photo-AQADHhdr-G2v-Aw-VR.jpg')  # shown BEFORE verification
+VERIFY_PRE_IMG = environ.get("VERIFY_PRE_IMG", 'https://i.ibb.co/s9jd1fHL/photo-AQADHxdr-G2v-Aw-VR.jpg')  # shown BEFORE verification
 VERIFY_IMG = environ.get("VERIFY_IMG", 'https://i.ibb.co/s9jd1fHL/photo-AQADHxdr-G2v-Aw-VR.jpg')          # shown AFTER verification is done
 
 # Tutorial Links
